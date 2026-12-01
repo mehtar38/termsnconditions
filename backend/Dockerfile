@@ -1,6 +1,9 @@
 # Production image for the T&C Analyzer backend
 FROM node:22-alpine
 
+# Apply the latest Alpine security patches (e.g. OpenSSL) on top of the base image
+RUN apk upgrade --no-cache
+
 ENV NODE_ENV=production
 WORKDIR /app
 
