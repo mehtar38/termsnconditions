@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import MessageList from '../components/MessageList';
 import ChatInput from '../components/ChatInput';
 import { sendFileMessage, sendTextMessage, clearSessionContext, getSessionId } from '../utils/apis/chatbotApi';
@@ -36,8 +36,8 @@ export default function ChatInterface() {
       if (resp.sessionId) {
         setSessionId(resp.sessionId);
       }
-    } catch (e: any) {
-      addMessage('assistant', 'Error: ' + e.message);
+    } catch (e) {
+      addMessage('assistant', 'Error: ' + (e instanceof Error ? e.message : String(e)));
     }
   };
 
@@ -51,8 +51,8 @@ export default function ChatInterface() {
         setSessionId(resp.sessionId);
         setHasDocument(true);
       }
-    } catch (e: any) {
-      addMessage('assistant', 'Error: ' + e.message);
+    } catch (e) {
+      addMessage('assistant', 'Error: ' + (e instanceof Error ? e.message : String(e)));
     }
   };
 
@@ -64,7 +64,7 @@ export default function ChatInterface() {
         setMessages([]);
         setSessionId(null);
         setHasDocument(false);
-      } catch (e: any) {
+      } catch (e) {
         console.error('Failed to clear session:', e);
       }
     } else {

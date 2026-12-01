@@ -13,7 +13,6 @@ function formatMessage(text: string): React.ReactNode {
   const lines = text.split('\n');
   const elements: React.ReactNode[] = [];
   let currentParagraph: string[] = [];
-  let inList = false;
   let listItems: string[] = [];
 
   const flushParagraph = () => {
@@ -37,7 +36,6 @@ function formatMessage(text: string): React.ReactNode {
         </ul>
       );
       listItems = [];
-      inList = false;
     }
   };
 
@@ -69,7 +67,6 @@ function formatMessage(text: string): React.ReactNode {
     // List items
     if (trimmed.startsWith('- ') || trimmed.match(/^\d+\.\s/)) {
       flushParagraph();
-      inList = true;
       const itemText = trimmed.replace(/^[-•]\s*/, '').replace(/^\d+\.\s*/, '');
       listItems.push(itemText);
       return;

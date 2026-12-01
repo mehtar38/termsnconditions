@@ -1,0 +1,7 @@
+node_modules
+npm-debug.log
+.env
+.env.*
+uploads
+chroma_db
+api_test.py
