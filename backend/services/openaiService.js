@@ -1,16 +1,25 @@
 const OpenAI = require("openai");
 require("dotenv").config();
 
-const apiKey = process.env.OPENAI_API_KEY;
+// Use Gemini (through its OpenAI-compatible endpoint) when GEMINI_API_KEY is set,
+// otherwise use OpenAI.
+const useGemini = Boolean(process.env.GEMINI_API_KEY);
+const apiKey = useGemini ? process.env.GEMINI_API_KEY : process.env.OPENAI_API_KEY;
 
 if (!apiKey) {
-  console.error("OPENAI_API_KEY not found in environment variables");
+  console.error("No API key found. Set GEMINI_API_KEY or OPENAI_API_KEY in backend/.env");
   process.exit(1);
 }
 
 const openai = new OpenAI({
   apiKey: apiKey,
+  ...(useGemini && { baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/" }),
 });
+
+const CHAT_MODEL = process.env.CHAT_MODEL || (useGemini ? "gemini-flash-latest" : "gpt-4.1-mini");
+const EMBEDDING_MODEL = process.env.EMBEDDING_MODEL || (useGemini ? "gemini-embedding-001" : "text-embedding-3-small");
+
+console.log(`AI provider: ${useGemini ? "Gemini" : "OpenAI"} (chat: ${CHAT_MODEL}, embeddings: ${EMBEDDING_MODEL})`);
 
 /**
  * Generate embeddings for text using OpenAI
@@ -20,7 +29,7 @@ const openai = new OpenAI({
 async function generateEmbedding(text) {
   try {
     const response = await openai.embeddings.create({
-      model: "text-embedding-3-small",
+      model: EMBEDDING_MODEL,
       input: text,
     });
     
@@ -39,7 +48,7 @@ async function generateEmbedding(text) {
 async function generateEmbeddings(texts) {
   try {
     const response = await openai.embeddings.create({
-      model: "text-embedding-3-small",
+      model: EMBEDDING_MODEL,
       input: texts,
     });
     
@@ -53,10 +62,10 @@ async function generateEmbeddings(texts) {
 /**
  * Generate chat completion using OpenAI
  * @param {Array} messages - Array of message objects with role and content
- * @param {string} model - Model to use (default: gpt-3.5-turbo)
+ * @param {string} model - Model to use (default: CHAT_MODEL)
  * @returns {Promise<string>} Generated response text
  */
-async function generateChatCompletion(messages, model = "gpt-3.5-turbo") {
+async function generateChatCompletion(messages, model = CHAT_MODEL) {
   try {
     const response = await openai.chat.completions.create({
       model: model,

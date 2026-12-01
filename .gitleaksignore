@@ -1,0 +1,6 @@
+# Known findings that gitleaks should not fail the build on.
+# These are a Google API key committed to .env in July 2025 and later removed.
+# The key is still in git history, so it must be revoked in Google Cloud / AI Studio
+# before these lines are kept.
+1c4daa0bce670606be411967df695a616d11c481:.env:gcp-api-key:1
+a54364fd9f97e62278ade399b480008aa72f11ea:.env:gcp-api-key:1
